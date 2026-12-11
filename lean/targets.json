@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-092844-84F0-RigidityOfGeneralizedClauserHorneShimonyHoltGames",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $n\\ge 2$, let $\\mathcal G_n$ be the following two-player game. Alice receives $x\\in\\{0,1\\}$ and Bob receives $y\\in\\{0,1\\}$, with the four pairs equally likely. Their answers $a,b$ are residues modulo $n$. They win under the following rule, with all answer equalities taken modulo $n$.\n$$\ny=0:\\ b=a,\\qquad y=1:\\ a+b=x.\n$$\nThis is the linear constraint system game for $x_0x_1=1$ and $x_0x_1=\\omega_n$, where $\\omega_n=e^{2\\pi\\mathrm i/n}$. Alice reports the value assigned to the first variable.\n\nThe conjecture asserts that $\\mathcal G_n$ self-tests the following specified strategy $S_n$ for every $n\\ge 2$. Both local spaces are $\\mathbb C^n$. Put $z=e^{\\pi\\mathrm i/(2n)}$, let $Xe_i=e_{i+1\\bmod n}$, and let $D_0=I-2e_0e_0^*$. Its generalized observables and shared state are\n$$\nA_0=B_0=X,\\qquad A_1=z^2D_0X,\\qquad B_1=z^2D_0X^*,\n$$\n$$\n\\gamma_n=\\sqrt{2n+\\frac{2}{\\sin(\\pi/(2n))}},\\qquad\n|\\psi_n\\rangle=\\frac{1}{\\gamma_n}\\sum_{i=0}^{n-1}(1-z^{n+2i+1})\\,|i,(-i)\\bmod n\\rangle .\n$$\n\nIn the paper's self-test definition the conjecture has both of the following requirements.\n\n1. The strategy $S_n$ attains the quantum value $\\nu^*(\\mathcal G_n)$.\n2. For each $n$ there exist $\\varepsilon_0\\ge 0$ and a continuous function $\\delta:[0,\\infty)\\to[0,\\infty)$ with $\\delta(0)=0$. For every $0\\le\\varepsilon\\le\\varepsilon_0$ and every finite-dimensional strategy $(\\widetilde A_x,\\widetilde B_y,|\\widetilde\\psi\\rangle)$ scoring at least $\\nu^*(\\mathcal G_n)-\\varepsilon$, there exist finite-dimensional ancillary spaces $K_A,K_B$, local isometries $V_A:\\widetilde H_A\\to\\mathbb C^n\\otimes K_A$ and $V_B:\\widetilde H_B\\to\\mathbb C^n\\otimes K_B$, and a unit vector $|\\eta\\rangle\\in K_A\\otimes K_B$ for which\n$$\n\\begin{aligned}\n\\big\\|(V_A\\otimes V_B)|\\widetilde\\psi\\rangle-|\\psi_n\\rangle\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon),\\\\\n\\big\\|(V_A\\widetilde A_x\\otimes V_B)|\\widetilde\\psi\\rangle-\n \\big((A_x\\otimes I)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }x\\in\\{0,1\\},\\\\\n\\big\\|(V_A\\otimes V_B\\widetilde B_y)|\\widetilde\\psi\\rangle-\n \\big((I\\otimes B_y)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }y\\in\\{0,1\\}.\n\\end{aligned}\n$$\nTensor factors on the right are placed in the order used by the two local output spaces. The source allows $\\varepsilon_0=0$, giving its exact-rigidity condition. For $n>5$ the authors identify a missing sum-of-squares decomposition as a step in the proposed proof.",
+          "title": "Rigidity of the generalized CHSH games of Cui, Mehta, Mousavi, and Nezhadi",
+          "value": "A resolution would determine whether this family of games certifies both the prescribed entangled state and the prescribed observables in every local dimension of the reference strategy."
+        },
+        "zh": {
+          "statement": "对每个整数 $n\\ge 2$，定义如下双人游戏 $\\mathcal G_n$。Alice 收到 $x\\in\\{0,1\\}$，Bob 收到 $y\\in\\{0,1\\}$，四种输入对等概率出现。双方回答模 $n$ 的剩余类 $a,b$。获胜规则如下，其中答案的等式均按模 $n$ 理解。\n$$\ny=0:\\ b=a,\\qquad y=1:\\ a+b=x.\n$$\n这是由 $x_0x_1=1$ 和 $x_0x_1=\\omega_n$ 定义的线性约束系统游戏，其中 $\\omega_n=e^{2\\pi\\mathrm i/n}$，Alice 报告赋给第一个变量的值。\n\n猜想断言，对每个 $n\\ge 2$，游戏 $\\mathcal G_n$ 都自测试下述指定策略 $S_n$。双方的局部空间均为 $\\mathbb C^n$。令 $z=e^{\\pi\\mathrm i/(2n)}$，令 $Xe_i=e_{i+1\\bmod n}$，并令 $D_0=I-2e_0e_0^*$。策略的广义观测量和共享态为\n$$\nA_0=B_0=X,\\qquad A_1=z^2D_0X,\\qquad B_1=z^2D_0X^*,\n$$\n$$\n\\gamma_n=\\sqrt{2n+\\frac{2}{\\sin(\\pi/(2n))}},\\qquad\n|\\psi_n\\rangle=\\frac{1}{\\gamma_n}\\sum_{i=0}^{n-1}(1-z^{n+2i+1})\\,|i,(-i)\\bmod n\\rangle .\n$$\n\n按原文的自测试定义，猜想包含以下两项要求。\n\n1. 策略 $S_n$ 达到量子值 $\\nu^*(\\mathcal G_n)$。\n2. 对每个 $n$，存在 $\\varepsilon_0\\ge 0$ 和连续函数 $\\delta:[0,\\infty)\\to[0,\\infty)$，且 $\\delta(0)=0$。对每个 $0\\le\\varepsilon\\le\\varepsilon_0$ 以及每个得分至少为 $\\nu^*(\\mathcal G_n)-\\varepsilon$ 的有限维策略 $(\\widetilde A_x,\\widetilde B_y,|\\widetilde\\psi\\rangle)$，都存在有限维辅助空间 $K_A,K_B$、局部等距嵌入 $V_A:\\widetilde H_A\\to\\mathbb C^n\\otimes K_A$ 和 $V_B:\\widetilde H_B\\to\\mathbb C^n\\otimes K_B$，以及单位向量 $|\\eta\\rangle\\in K_A\\otimes K_B$，满足\n$$\n\\begin{aligned}\n\\big\\|(V_A\\otimes V_B)|\\widetilde\\psi\\rangle-|\\psi_n\\rangle\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon),\\\\\n\\big\\|(V_A\\widetilde A_x\\otimes V_B)|\\widetilde\\psi\\rangle-\n \\big((A_x\\otimes I)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{对每个 }x\\in\\{0,1\\},\\\\\n\\big\\|(V_A\\otimes V_B\\widetilde B_y)|\\widetilde\\psi\\rangle-\n \\big((I\\otimes B_y)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{对每个 }y\\in\\{0,1\\}.\n\\end{aligned}\n$$\n右侧张量因子重排为两个局部输出空间的顺序。原文允许 $\\varepsilon_0=0$，此时得到精确刚性条件。对于 $n>5$，原作者指出其拟议证明仍缺少一步平方和分解。",
+          "title": "Cui、Mehta、Mousavi 和 Nezhadi 的广义 CHSH 游戏刚性猜想",
+          "value": "解决此猜想将确定这族游戏能否在指定策略的每个局部维数上同时认证给定的纠缠态和双方观测量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "David Cui",
+          "Arthur Mehta",
+          "Hamoon Mousavi",
+          "Seyed Sajjad Nezhadi"
+        ],
+        "locator": "Section One, subsection Four, Further work, item One, page Seven. The self-test definition is in Section Two, subsection Two, pages Eleven and Twelve. The game is in Section Three, pages Sixteen and Seventeen. Section Four, subsection One, page Eighteen, defines the specified strategy.",
+        "path": "README.md",
+        "prior_credit": "The four authors proposed this conjecture. Their paper gives the strategy and its score for the full family, proves exact rigidity for the ordinary and three-output games, and reports the four- and five-output cases via similar arguments whose details are omitted.",
+        "revision": "60fb1eea7314f95eb18065e89efac67377c47d7c",
+        "sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485"
+      },
+      "state": "preparing",
+      "target_digest": "e113665b665afca4748e62b2841af15fae4a9210df293491ae93970f85291fb5"
+    }
+  }
 }
