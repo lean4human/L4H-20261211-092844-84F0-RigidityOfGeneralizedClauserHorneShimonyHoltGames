@@ -24,6 +24,30 @@
           "value": "解决此猜想将确定这族游戏能否在指定策略的每个局部维数上同时认证给定的纠缠态和双方观测量。"
         }
       },
+      "review": {
+        "boundary_cases": "The game parameter starts at two. At zero error the bounds are equalities, including when the author’s definition is instantiated with cutoff zero. Empty local dimensions are inadmissible by normalization.",
+        "correspondence": {
+          "conclusion": "The specified strategy is admissible and attains the maximum score, and each strategy meeting the error-dependent score threshold admits the three simultaneous local extraction bounds.",
+          "correspondence": "The complex matrices express the spectral observables, the Fourier score equals winning probability, and the squared norm bounds use the nonnegative source error function with local factors interleaved.",
+          "definitions": "The game and score are from Section Three. The admissible strategies and self-test are from Section Two. The reference matrices and state are from Section Four, subsection One.",
+          "hypotheses": "The parameter is an integer at least two. Comparison strategies use arbitrary finite-dimensional complex local spaces, a unit state, and projective measurements with the indicated outcome indexing.",
+          "reviewer": "site-review-HyhCGmdrYBG34ruNyDob-eR7mXu1KNGr1R4YrLvpibM",
+          "scope": "The target instantiates the paper’s stated self-test definition, including the permitted zero cutoff. The conjecture concerns the specified two-question game family. The paper describes the square decomposition as a step toward it.",
+          "source_statement": "The original conjecture is Further Work item One on page seven, restated for the specified strategy in the opening of Section Four on page eighteen."
+        },
+        "dependencies": "The score conversion uses Proposition Three dot One. Proposition Four dot Six verifies reference admissibility. Theorem Four dot Nine evaluates its score. The target imports Mathlib for its finite sums, matrices, complex arithmetic, and topology.",
+        "domains": "All local and auxiliary spaces are finite-dimensional complex spaces with no upper bound on their dimensions. The error function is continuous and nonnegative on the nonnegative real ray.",
+        "evidence": {
+          "audit_sha256": "438577ca828f02d1df88e7afbbdcb46008c59bdf545accf7dc66cbb6bb91e975",
+          "owner_pull_request": 1,
+          "proposal_sha256": "de5863368a5a866e2d322fc0f25b76b273c31cad19af513fc0846d3fb1c92fe1"
+        },
+        "nonvacuity": "The reference strategy is required to be admissible and attain its score, so it is in the class to which the extraction condition applies. The source proves reference admissibility independently.",
+        "preparer": "site-publication-60fb1eea7314f95eb18065e89efac67377c47d7c",
+        "reviewer": "site-review-HyhCGmdrYBG34ruNyDob-eR7mXu1KNGr1R4YrLvpibM",
+        "source_sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485",
+        "target_digest": "e113665b665afca4748e62b2841af15fae4a9210df293491ae93970f85291fb5"
+      },
       "source": {
         "authors": [
           "David Cui",
@@ -37,7 +61,7 @@
         "revision": "60fb1eea7314f95eb18065e89efac67377c47d7c",
         "sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e113665b665afca4748e62b2841af15fae4a9210df293491ae93970f85291fb5"
     }
   }
