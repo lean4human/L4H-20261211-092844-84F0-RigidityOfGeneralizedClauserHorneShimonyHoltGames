@@ -1,0 +1,138 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every integer $n\\ge 2$, let $\\mathcal G_n$ be the following two-player game.",
+      "id": "parameter-range",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Alice receives $x\\in\\{0,1\\}$ and Bob receives $y\\in\\{0,1\\}$, with the four pairs equally likely. Their answers $a,b$ are residues modulo $n$. They win under the following rule, with all answer equalities taken modulo $n$.\n$$\ny=0:\\ b=a,\\qquad y=1:\\ a+b=x.\n$$\nThis is the linear constraint system game for $x_0x_1=1$ and $x_0x_1=\\omega_n$, where $\\omega_n=e^{2\\pi\\mathrm i/n}$. Alice reports the value assigned to the first variable.",
+      "id": "game-rule",
+      "lean_fragment": "    let bias : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=\n      Finset.sum (Finset.range n) (fun k =>\n        if k = 0 then 0 else\n          tensor (alice 0 ^ k) ((bob 0).conjTranspose ^ k) +\n          tensor (alice 0 ^ k) (bob 1 ^ k) +\n          tensor (alice 1 ^ k) ((bob 0).conjTranspose ^ k) +\n          ((star rootOfUnity) ^ k) • tensor (alice 1 ^ k) (bob 1 ^ k))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Strategies use arbitrary finite-dimensional complex local Hilbert spaces, a unit shared vector $|\\phi\\rangle$, and projective measurements. Equivalently, the measurement for a question has a generalized observable $U$ with $U^*U=I$ and $U^n=I$, with outcome $a$ corresponding to eigenvalue $\\omega_n^a$. The score is the winning probability. For observables $A_0,A_1,B_0,B_1$ it can be computed from the bias operator in the source.",
+      "id": "finite-dimensional-strategies",
+      "lean_fragment": "  let admissible (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ) : Prop :=\n    normSquared state = 1 ∧\n    (∀ i, (alice i).conjTranspose * alice i = 1 ∧ alice i ^ n = 1) ∧\n    (∀ j, (bob j).conjTranspose * bob j = 1 ∧ bob j ^ n = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\begin{aligned}\n\\mathcal B_n\n &=\\sum_{k=1}^{n-1}\\bigl(A_0^k\\otimes B_0^{-k}+A_0^k\\otimes B_1^k\n    +A_1^k\\otimes B_0^{-k}+\\omega_n^{-k}A_1^k\\otimes B_1^k\\bigr),\\\\\n\\nu(\\mathcal G_n,S)\n &=\\frac1n+\\frac{\\operatorname{Re}\\langle\\phi|\\mathcal B_n|\\phi\\rangle}{4n}.\n\\end{aligned}\n$$\nThe quantum value is the supremum over all such strategies, with no bound on the finite local dimensions. Isometry means $V^*V=I$.",
+      "id": "winning-probability",
+      "lean_fragment": "  let win (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ) : ℝ :=\n    let bias : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=\n      Finset.sum (Finset.range n) (fun k =>\n        if k = 0 then 0 else\n          tensor (alice 0 ^ k) ((bob 0).conjTranspose ^ k) +\n          tensor (alice 0 ^ k) (bob 1 ^ k) +\n          tensor (alice 1 ^ k) ((bob 0).conjTranspose ^ k) +\n          ((star rootOfUnity) ^ k) • tensor (alice 1 ^ k) (bob 1 ^ k))\n    let acted := act bias state\n    let expectation : ℂ := Finset.sum Finset.univ (fun i => star (state i) * acted i)\n    1 / (n : ℝ) + expectation.re / (4 * (n : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The conjecture asserts that $\\mathcal G_n$ self-tests the following specified strategy $S_n$ for every $n\\ge 2$. Both local spaces are $\\mathbb C^n$. Put $z=e^{\\pi\\mathrm i/(2n)}$, let $Xe_i=e_{i+1\\bmod n}$, and let $D_0=I-2e_0e_0^*$. Its generalized observables and shared state are\n$$\nA_0=B_0=X,\\qquad A_1=z^2D_0X,\\qquad B_1=z^2D_0X^*,\n$$\n$$\n\\gamma_n=\\sqrt{2n+\\frac{2}{\\sin(\\pi/(2n))}},\\qquad\n|\\psi_n\\rangle=\\frac{1}{\\gamma_n}\\sum_{i=0}^{n-1}(1-z^{n+2i+1})\\,|i,(-i)\\bmod n\\rangle .\n$$",
+      "id": "specified-strategy",
+      "lean_fragment": "  let angle : ℝ := Real.pi / (2 * (n : ℝ))\n  let z : ℂ := Complex.exp ((angle : ℂ) * Complex.I)\n  let rootOfUnity : ℂ := z ^ (4 : ℕ)\n  let normalization : ℝ := Real.sqrt (2 * (n : ℝ) + 2 / Real.sin angle)\n  let shift : Matrix (Fin n) (Fin n) ℂ :=\n    fun i j => if i.val = (j.val + 1) % n then 1 else 0\n  let signAtZero : Matrix (Fin n) (Fin n) ℂ :=\n    fun i j => if i = j then (if i.val = 0 then -1 else 1) else 0\n  let idealAlice (question : Fin 2) : Matrix (Fin n) (Fin n) ℂ :=\n    if question = 0 then shift else (z ^ (2 : ℕ)) • (signAtZero * shift)\n  let idealBob (question : Fin 2) : Matrix (Fin n) (Fin n) ℂ :=\n    if question = 0 then shift else (z ^ (2 : ℕ)) • (signAtZero * shift.conjTranspose)\n  let idealState (ij : Fin n × Fin n) : ℂ :=\n    if ij.2.val = (n - ij.1.val) % n then\n      (1 - z ^ (n + 2 * ij.1.val + 1)) / (normalization : ℂ)\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The strategy $S_n$ attains the quantum value $\\nu^*(\\mathcal G_n)$.",
+      "id": "attaining-the-quantum-value",
+      "lean_fragment": "  let idealScore := win n n idealAlice idealBob idealState\n  admissible n n idealAlice idealBob idealState ∧\n  (∀ (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ),\n    admissible dA dB alice bob state → win dA dB alice bob state ≤ idealScore) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. For each $n$ there exist $\\varepsilon_0\\ge 0$ and a continuous function $\\delta:[0,\\infty)\\to[0,\\infty)$ with $\\delta(0)=0$. For every $0\\le\\varepsilon\\le\\varepsilon_0$ and every finite-dimensional strategy $(\\widetilde A_x,\\widetilde B_y,|\\widetilde\\psi\\rangle)$ scoring at least $\\nu^*(\\mathcal G_n)-\\varepsilon$",
+      "id": "cutoff-and-near-optimality",
+      "lean_fragment": "  ∃ (epsilonMax : ℝ) (delta : ℝ → ℝ),\n    0 ≤ epsilonMax ∧ ContinuousOn delta (Set.Ici (0 : ℝ)) ∧ delta 0 = 0 ∧\n    (∀ x : ℝ, 0 ≤ x → 0 ≤ delta x) ∧\n    ∀ (epsilon : ℝ), 0 ≤ epsilon → epsilon ≤ epsilonMax →\n    ∀ (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ),\n      admissible dA dB alice bob state →\n      idealScore - epsilon ≤ win dA dB alice bob state →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "there exist finite-dimensional ancillary spaces $K_A,K_B$, local isometries $V_A:\\widetilde H_A\\to\\mathbb C^n\\otimes K_A$ and $V_B:\\widetilde H_B\\to\\mathbb C^n\\otimes K_B$, and a unit vector $|\\eta\\rangle\\in K_A\\otimes K_B$ for which",
+      "id": "local-isometries-and-junk",
+      "lean_fragment": "      ∃ (kA kB : ℕ)\n        (vA : Matrix (Fin n × Fin kA) (Fin dA) ℂ)\n        (vB : Matrix (Fin n × Fin kB) (Fin dB) ℂ)\n        (junk : Fin kA × Fin kB → ℂ),\n        vA.conjTranspose * vA = 1 ∧ vB.conjTranspose * vB = 1 ∧ normSquared junk = 1 ∧\n        let embed := act (tensor vA vB)\n        let withJunk (w : Fin n × Fin n → ℂ)\n            (ij : (Fin n × Fin kA) × (Fin n × Fin kB)) : ℂ :=\n          w (ij.1.1, ij.2.1) * junk (ij.1.2, ij.2.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\begin{aligned}\n\\big\\|(V_A\\otimes V_B)|\\widetilde\\psi\\rangle-|\\psi_n\\rangle\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon),\\\\",
+      "id": "shared-state-error",
+      "lean_fragment": "        let withinError (u v : (Fin n × Fin kA) × (Fin n × Fin kB) → ℂ) : Prop :=\n          normSquared (fun i => u i - v i) ≤ delta epsilon ^ (2 : ℕ)\n        withinError (embed state) (withJunk idealState) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\big\\|(V_A\\widetilde A_x\\otimes V_B)|\\widetilde\\psi\\rangle-\n \\big((A_x\\otimes I)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }x\\in\\{0,1\\},\\\\",
+      "id": "alice-observable-errors",
+      "lean_fragment": "        (∀ i : Fin 2,\n          withinError (embed (act (tensor (alice i) (1 : Matrix (Fin dB) (Fin dB) ℂ)) state))\n            (withJunk (act (tensor (idealAlice i) (1 : Matrix (Fin n) (Fin n) ℂ)) idealState))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\big\\|(V_A\\otimes V_B\\widetilde B_y)|\\widetilde\\psi\\rangle-\n \\big((I\\otimes B_y)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }y\\in\\{0,1\\}.",
+      "id": "bob-observable-errors",
+      "lean_fragment": "        (∀ j : Fin 2,\n          withinError (embed (act (tensor (1 : Matrix (Fin dA) (Fin dA) ℂ) (bob j)) state))\n            (withJunk (act (tensor (1 : Matrix (Fin n) (Fin n) ℂ) (idealBob j)) idealState)))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-60fb1eea7314f95eb18065e89efac67377c47d7c",
+  "reading": {
+    "en": {
+      "contribution": "The formal target gives the winning probability for arbitrary finite-dimensional strategies, asks whether the prescribed strategy attains its supremum, and expresses the local extraction of the shared state and both players’ observable actions.",
+      "credit": "David Cui, Arthur Mehta, Hamoon Mousavi, and Seyed Sajjad Nezhadi posed the conjecture and supplied the reference strategy and its all-dimension score. Their paper proves exact rigidity for the ordinary and three-output games, sketches a robustness argument for the three-output game, and reports analogous four- and five-output arguments with details omitted.",
+      "motivation": "The conjecture asks whether a family of games with one-bit questions certifies a specified entangled state and both players’ measurements at every reference dimension, despite allowing arbitrary finite local dimensions.",
+      "statement": "For every integer $n\\ge 2$, let $\\mathcal G_n$ be the following two-player game. Alice receives $x\\in\\{0,1\\}$ and Bob receives $y\\in\\{0,1\\}$, with the four pairs equally likely. Their answers $a,b$ are residues modulo $n$. They win under the following rule, with all answer equalities taken modulo $n$.\n$$\ny=0:\\ b=a,\\qquad y=1:\\ a+b=x.\n$$\nThis is the linear constraint system game for $x_0x_1=1$ and $x_0x_1=\\omega_n$, where $\\omega_n=e^{2\\pi\\mathrm i/n}$. Alice reports the value assigned to the first variable.\n\nThe conjecture asserts that $\\mathcal G_n$ self-tests the following specified strategy $S_n$ for every $n\\ge 2$. Both local spaces are $\\mathbb C^n$. Put $z=e^{\\pi\\mathrm i/(2n)}$, let $Xe_i=e_{i+1\\bmod n}$, and let $D_0=I-2e_0e_0^*$. Its generalized observables and shared state are\n$$\nA_0=B_0=X,\\qquad A_1=z^2D_0X,\\qquad B_1=z^2D_0X^*,\n$$\n$$\n\\gamma_n=\\sqrt{2n+\\frac{2}{\\sin(\\pi/(2n))}},\\qquad\n|\\psi_n\\rangle=\\frac{1}{\\gamma_n}\\sum_{i=0}^{n-1}(1-z^{n+2i+1})\\,|i,(-i)\\bmod n\\rangle .\n$$\n\nIn the paper's self-test definition the conjecture has both of the following requirements.\n\n1. The strategy $S_n$ attains the quantum value $\\nu^*(\\mathcal G_n)$.\n2. For each $n$ there exist $\\varepsilon_0\\ge 0$ and a continuous function $\\delta:[0,\\infty)\\to[0,\\infty)$ with $\\delta(0)=0$. For every $0\\le\\varepsilon\\le\\varepsilon_0$ and every finite-dimensional strategy $(\\widetilde A_x,\\widetilde B_y,|\\widetilde\\psi\\rangle)$ scoring at least $\\nu^*(\\mathcal G_n)-\\varepsilon$, there exist finite-dimensional ancillary spaces $K_A,K_B$, local isometries $V_A:\\widetilde H_A\\to\\mathbb C^n\\otimes K_A$ and $V_B:\\widetilde H_B\\to\\mathbb C^n\\otimes K_B$, and a unit vector $|\\eta\\rangle\\in K_A\\otimes K_B$ for which\n$$\n\\begin{aligned}\n\\big\\|(V_A\\otimes V_B)|\\widetilde\\psi\\rangle-|\\psi_n\\rangle\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon),\\\\\n\\big\\|(V_A\\widetilde A_x\\otimes V_B)|\\widetilde\\psi\\rangle-\n \\big((A_x\\otimes I)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }x\\in\\{0,1\\},\\\\\n\\big\\|(V_A\\otimes V_B\\widetilde B_y)|\\widetilde\\psi\\rangle-\n \\big((I\\otimes B_y)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{for every }y\\in\\{0,1\\}.\n\\end{aligned}\n$$\nTensor factors on the right are placed in the order used by the two local output spaces. The source allows $\\varepsilon_0=0$, giving its exact-rigidity condition. For $n>5$ the authors identify a missing sum-of-squares decomposition as a step in the proposed proof.",
+      "title": "Rigidity of the generalized CHSH games of Cui, Mehta, Mousavi, and Nezhadi"
+    },
+    "zh": {
+      "contribution": "形式化目标给出任意有限维策略的获胜概率，断言指定策略达到概率上确界，并逐一表达通过局部等距嵌入提取共享态和双方观测量作用的条件。",
+      "credit": "David Cui、Arthur Mehta、Hamoon Mousavi 和 Seyed Sajjad Nezhadi 提出猜想，构造参照策略，并计算其在所有参照维数上的得分。论文证明普通情形和三输出情形的精确刚性，概述三输出情形的稳健性论证，并报告类似的四输出和五输出论证，省略了细节。",
+      "motivation": "这个猜想问，一族每方只接收一比特问题的游戏，能否对每个参照维数认证指定的纠缠态和双方的测量，即使参与者可使用任意有限的局部维数。",
+      "statement": "对每个整数 $n\\ge 2$，定义如下双人游戏 $\\mathcal G_n$。Alice 收到 $x\\in\\{0,1\\}$，Bob 收到 $y\\in\\{0,1\\}$，四种输入对等概率出现。双方回答模 $n$ 的剩余类 $a,b$。获胜规则如下，其中答案的等式均按模 $n$ 理解。\n$$\ny=0:\\ b=a,\\qquad y=1:\\ a+b=x.\n$$\n这是由 $x_0x_1=1$ 和 $x_0x_1=\\omega_n$ 定义的线性约束系统游戏，其中 $\\omega_n=e^{2\\pi\\mathrm i/n}$，Alice 报告赋给第一个变量的值。\n\n猜想断言，对每个 $n\\ge 2$，游戏 $\\mathcal G_n$ 都自测试下述指定策略 $S_n$。双方的局部空间均为 $\\mathbb C^n$。令 $z=e^{\\pi\\mathrm i/(2n)}$，令 $Xe_i=e_{i+1\\bmod n}$，并令 $D_0=I-2e_0e_0^*$。策略的广义观测量和共享态为\n$$\nA_0=B_0=X,\\qquad A_1=z^2D_0X,\\qquad B_1=z^2D_0X^*,\n$$\n$$\n\\gamma_n=\\sqrt{2n+\\frac{2}{\\sin(\\pi/(2n))}},\\qquad\n|\\psi_n\\rangle=\\frac{1}{\\gamma_n}\\sum_{i=0}^{n-1}(1-z^{n+2i+1})\\,|i,(-i)\\bmod n\\rangle .\n$$\n\n按原文的自测试定义，猜想包含以下两项要求。\n\n1. 策略 $S_n$ 达到量子值 $\\nu^*(\\mathcal G_n)$。\n2. 对每个 $n$，存在 $\\varepsilon_0\\ge 0$ 和连续函数 $\\delta:[0,\\infty)\\to[0,\\infty)$，且 $\\delta(0)=0$。对每个 $0\\le\\varepsilon\\le\\varepsilon_0$ 以及每个得分至少为 $\\nu^*(\\mathcal G_n)-\\varepsilon$ 的有限维策略 $(\\widetilde A_x,\\widetilde B_y,|\\widetilde\\psi\\rangle)$，都存在有限维辅助空间 $K_A,K_B$、局部等距嵌入 $V_A:\\widetilde H_A\\to\\mathbb C^n\\otimes K_A$ 和 $V_B:\\widetilde H_B\\to\\mathbb C^n\\otimes K_B$，以及单位向量 $|\\eta\\rangle\\in K_A\\otimes K_B$，满足\n$$\n\\begin{aligned}\n\\big\\|(V_A\\otimes V_B)|\\widetilde\\psi\\rangle-|\\psi_n\\rangle\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon),\\\\\n\\big\\|(V_A\\widetilde A_x\\otimes V_B)|\\widetilde\\psi\\rangle-\n \\big((A_x\\otimes I)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{对每个 }x\\in\\{0,1\\},\\\\\n\\big\\|(V_A\\otimes V_B\\widetilde B_y)|\\widetilde\\psi\\rangle-\n \\big((I\\otimes B_y)|\\psi_n\\rangle\\big)\\otimes|\\eta\\rangle\\big\\|&\\le\\delta(\\varepsilon)\n &&\\text{对每个 }y\\in\\{0,1\\}.\n\\end{aligned}\n$$\n右侧张量因子重排为两个局部输出空间的顺序。原文允许 $\\varepsilon_0=0$，此时得到精确刚性条件。对于 $n>5$，原作者指出其拟议证明仍缺少一步平方和分解。",
+      "title": "Cui、Mehta、Mousavi 和 Nezhadi 的广义 CHSH 游戏刚性猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-092844-84F0-RigidityOfGeneralizedClauserHorneShimonyHoltGames",
+  "review_scope": {
+    "boundary_cases": "The game parameter starts at two. At zero error the bounds are equalities, including when the author’s definition is instantiated with cutoff zero. Empty local dimensions are inadmissible by normalization.",
+    "correspondence": {
+      "conclusion": "The specified strategy is admissible and attains the maximum score, and each strategy meeting the error-dependent score threshold admits the three simultaneous local extraction bounds.",
+      "correspondence": "The complex matrices express the spectral observables, the Fourier score equals winning probability, and the squared norm bounds use the nonnegative source error function with local factors interleaved.",
+      "definitions": "The game and score are from Section Three. The admissible strategies and self-test are from Section Two. The reference matrices and state are from Section Four, subsection One.",
+      "hypotheses": "The parameter is an integer at least two. Comparison strategies use arbitrary finite-dimensional complex local spaces, a unit state, and projective measurements with the indicated outcome indexing.",
+      "reviewer": "site-review-HyhCGmdrYBG34ruNyDob-eR7mXu1KNGr1R4YrLvpibM",
+      "scope": "The target instantiates the paper’s stated self-test definition, including the permitted zero cutoff. The conjecture concerns the specified two-question game family. The paper describes the square decomposition as a step toward it.",
+      "source_statement": "The original conjecture is Further Work item One on page seven, restated for the specified strategy in the opening of Section Four on page eighteen."
+    },
+    "dependencies": "The score conversion uses Proposition Three dot One. Proposition Four dot Six verifies reference admissibility. Theorem Four dot Nine evaluates its score. The target imports Mathlib for its finite sums, matrices, complex arithmetic, and topology.",
+    "domains": "All local and auxiliary spaces are finite-dimensional complex spaces with no upper bound on their dimensions. The error function is continuous and nonnegative on the nonnegative real ray.",
+    "nonvacuity": "The reference strategy is required to be admissible and attain its score, so it is in the class to which the extraction condition applies. The source proves reference admissibility independently.",
+    "preparer": "site-publication-60fb1eea7314f95eb18065e89efac67377c47d7c",
+    "reviewer": "site-review-HyhCGmdrYBG34ruNyDob-eR7mXu1KNGr1R4YrLvpibM",
+    "source_sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485",
+    "target_digest": "e113665b665afca4748e62b2841af15fae4a9210df293491ae93970f85291fb5"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "David Cui",
+      "Arthur Mehta",
+      "Hamoon Mousavi",
+      "Seyed Sajjad Nezhadi"
+    ],
+    "locator": "Section One, subsection Four, Further work, item One, page Seven. The self-test definition is in Section Two, subsection Two, pages Eleven and Twelve. The game is in Section Three, pages Sixteen and Seventeen. Section Four, subsection One, page Eighteen, defines the specified strategy.",
+    "path": "README.md",
+    "prior_credit": "The four authors proposed this conjecture. Their paper gives the strategy and its score for the full family, proves exact rigidity for the ordinary and three-output games, and reports the four- and five-output cases via similar arguments whose details are omitted.",
+    "revision": "60fb1eea7314f95eb18065e89efac67377c47d7c",
+    "sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485"
+  },
+  "source_digest": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485",
+  "sources": {
+    "README.md": {
+      "sha256": "8508285ac508896cce11201d1598146f4fda8b786d29d18099f2b6718e95a485"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n →\n  let tensor {rowA colA rowB colB : Type} (a : Matrix rowA colA ℂ)\n      (b : Matrix rowB colB ℂ) : Matrix (rowA × rowB) (colA × colB) ℂ :=\n    fun i j => a i.1 j.1 * b i.2 j.2\n  let act {ι κ : Type} [Fintype κ] (a : Matrix ι κ ℂ) (v : κ → ℂ) : ι → ℂ :=\n    fun i => Finset.sum Finset.univ (fun j => a i j * v j)\n  let normSquared {ι : Type} [Fintype ι] (v : ι → ℂ) : ℝ :=\n    Finset.sum Finset.univ (fun i => Complex.normSq (v i))\n  let angle : ℝ := Real.pi / (2 * (n : ℝ))\n  let z : ℂ := Complex.exp ((angle : ℂ) * Complex.I)\n  let rootOfUnity : ℂ := z ^ (4 : ℕ)\n  let normalization : ℝ := Real.sqrt (2 * (n : ℝ) + 2 / Real.sin angle)\n  let shift : Matrix (Fin n) (Fin n) ℂ :=\n    fun i j => if i.val = (j.val + 1) % n then 1 else 0\n  let signAtZero : Matrix (Fin n) (Fin n) ℂ :=\n    fun i j => if i = j then (if i.val = 0 then -1 else 1) else 0\n  let idealAlice (question : Fin 2) : Matrix (Fin n) (Fin n) ℂ :=\n    if question = 0 then shift else (z ^ (2 : ℕ)) • (signAtZero * shift)\n  let idealBob (question : Fin 2) : Matrix (Fin n) (Fin n) ℂ :=\n    if question = 0 then shift else (z ^ (2 : ℕ)) • (signAtZero * shift.conjTranspose)\n  let idealState (ij : Fin n × Fin n) : ℂ :=\n    if ij.2.val = (n - ij.1.val) % n then\n      (1 - z ^ (n + 2 * ij.1.val + 1)) / (normalization : ℂ)\n    else 0\n  let admissible (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ) : Prop :=\n    normSquared state = 1 ∧\n    (∀ i, (alice i).conjTranspose * alice i = 1 ∧ alice i ^ n = 1) ∧\n    (∀ j, (bob j).conjTranspose * bob j = 1 ∧ bob j ^ n = 1)\n  let win (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ) : ℝ :=\n    let bias : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ :=\n      Finset.sum (Finset.range n) (fun k =>\n        if k = 0 then 0 else\n          tensor (alice 0 ^ k) ((bob 0).conjTranspose ^ k) +\n          tensor (alice 0 ^ k) (bob 1 ^ k) +\n          tensor (alice 1 ^ k) ((bob 0).conjTranspose ^ k) +\n          ((star rootOfUnity) ^ k) • tensor (alice 1 ^ k) (bob 1 ^ k))\n    let acted := act bias state\n    let expectation : ℂ := Finset.sum Finset.univ (fun i => star (state i) * acted i)\n    1 / (n : ℝ) + expectation.re / (4 * (n : ℝ))\n  let idealScore := win n n idealAlice idealBob idealState\n  admissible n n idealAlice idealBob idealState ∧\n  (∀ (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ),\n    admissible dA dB alice bob state → win dA dB alice bob state ≤ idealScore) ∧\n  ∃ (epsilonMax : ℝ) (delta : ℝ → ℝ),\n    0 ≤ epsilonMax ∧ ContinuousOn delta (Set.Ici (0 : ℝ)) ∧ delta 0 = 0 ∧\n    (∀ x : ℝ, 0 ≤ x → 0 ≤ delta x) ∧\n    ∀ (epsilon : ℝ), 0 ≤ epsilon → epsilon ≤ epsilonMax →\n    ∀ (dA dB : ℕ) (alice : Fin 2 → Matrix (Fin dA) (Fin dA) ℂ)\n      (bob : Fin 2 → Matrix (Fin dB) (Fin dB) ℂ) (state : Fin dA × Fin dB → ℂ),\n      admissible dA dB alice bob state →\n      idealScore - epsilon ≤ win dA dB alice bob state →\n      ∃ (kA kB : ℕ)\n        (vA : Matrix (Fin n × Fin kA) (Fin dA) ℂ)\n        (vB : Matrix (Fin n × Fin kB) (Fin dB) ℂ)\n        (junk : Fin kA × Fin kB → ℂ),\n        vA.conjTranspose * vA = 1 ∧ vB.conjTranspose * vB = 1 ∧ normSquared junk = 1 ∧\n        let embed := act (tensor vA vB)\n        let withJunk (w : Fin n × Fin n → ℂ)\n            (ij : (Fin n × Fin kA) × (Fin n × Fin kB)) : ℂ :=\n          w (ij.1.1, ij.2.1) * junk (ij.1.2, ij.2.2)\n        let withinError (u v : (Fin n × Fin kA) × (Fin n × Fin kB) → ℂ) : Prop :=\n          normSquared (fun i => u i - v i) ≤ delta epsilon ^ (2 : ℕ)\n        withinError (embed state) (withJunk idealState) ∧\n        (∀ i : Fin 2,\n          withinError (embed (act (tensor (alice i) (1 : Matrix (Fin dB) (Fin dB) ℂ)) state))\n            (withJunk (act (tensor (idealAlice i) (1 : Matrix (Fin n) (Fin n) ℂ)) idealState))) ∧\n        (∀ j : Fin 2,\n          withinError (embed (act (tensor (1 : Matrix (Fin dA) (Fin dA) ℂ) (bob j)) state))\n            (withJunk (act (tensor (1 : Matrix (Fin n) (Fin n) ℂ) (idealBob j)) idealState)))\n",
+    "state": "preparing",
+    "target_digest": "e113665b665afca4748e62b2841af15fae4a9210df293491ae93970f85291fb5"
+  },
+  "target_id": "proposition"
+}
